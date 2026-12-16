@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Refresh the setup-node and Rust toolchain action pins for native CI checks.
+
 ## [4.0.0] - 2026-11-25
 
 ### Breaking changes
