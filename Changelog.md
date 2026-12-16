@@ -2,9 +2,16 @@
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-16
+
+### Breaking changes
+
+- Default to Bundle CLI 0.5.0 with Core 0.4.1 and Cedar 4.15.0. Pin a reviewed
+  v5 commit and rebuild and re-sign archives before deploying REST 0.4.0.
+
 ### Changed
 
-- Refresh the setup-node and Rust toolchain action pins for native CI checks.
+- Pin the Bundle release source, setup-node and rust-toolchain to reviewed commits.
 
 ## [4.0.0] - 2026-11-25
 

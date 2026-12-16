@@ -1,5 +1,12 @@
 # Action migration guide
 
+## Upgrading to v5
+
+Pin the action to the reviewed v5 release commit. Rebuild from format 2
+source manifests and re-sign the archives before deploying REST 0.4.0.
+The server checks Bundle 0.5.0, Core 0.4.1 and Cedar 4.15.0 exactly.
+Action v4 continues to select Bundle CLI 0.4.0 by default.
+
 ## Upgrading to v4
 
 Pin workflows to a reviewed v4 commit. The default Bundle CLI is now 0.4.0
