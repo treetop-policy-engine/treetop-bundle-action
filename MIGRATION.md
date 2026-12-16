@@ -1,5 +1,15 @@
 # Action migration guide
 
+## Upgrading to v6
+
+Pin the reviewed v6 release commit. Rebuild from format 2 source manifests
+with Bundle CLI 0.6.0 and re-sign your archives before deploying REST 0.5.0.
+The verifier checks Core 0.5.0 and Cedar 4.15.0. Action v5 keeps CLI 0.5.0.
+
+Use single-line binary directory paths. The download token, `GITHUB_TOKEN`
+and `GH_TOKEN` are omitted from the CLI and extractor environments. Move
+authenticated setup steps outside custom validation executables.
+
 ## Upgrading to v5
 
 Pin the action to the reviewed v5 release commit. Rebuild from format 2

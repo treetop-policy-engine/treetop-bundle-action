@@ -61,7 +61,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: treetop-policy-engine/treetop-bundle
-          ref: f0836a675799256eb2358bd790a860a24998f4ec # Bundle v0.5.0
+          ref: bb1f62da67ec7d7f16abf0d288a4d1b0fd32cca3 # Bundle v0.6.0
           path: treetop-bundle
       - name: Install Rust
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
@@ -215,7 +215,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: treetop-policy-engine/treetop-bundle
-          ref: f0836a675799256eb2358bd790a860a24998f4ec
+          ref: bb1f62da67ec7d7f16abf0d288a4d1b0fd32cca3
           path: treetop-bundle
           persist-credentials: false
       - name: Install Rust
@@ -284,7 +284,7 @@ jobs:
             const { spawnSync } = require("node:child_process");
             assert.equal(process.env.VALID, "true");
             assert.equal(process.env.CACHED_VALID, "true");
-            assert.equal(process.env.REQUESTED_VERSION, "0.5.0");
+            assert.equal(process.env.REQUESTED_VERSION, "0.6.0");
             assert.ok(process.env.DOWNLOADED_BINARY);
             assert.equal(process.env.CACHED_BINARY, process.env.DOWNLOADED_BINARY);
             const result = spawnSync(process.env.DOWNLOADED_BINARY, ["--version"], { encoding: "utf8" });

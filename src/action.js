@@ -8,7 +8,7 @@ const { emitDiagnostics, validationSummary } = require("./diagnostics");
 const { installBinary } = require("./installer");
 const { Workflow } = require("./workflow");
 
-const DEFAULT_BINARY_VERSION = "0.5.0";
+const DEFAULT_BINARY_VERSION = "0.6.0";
 
 async function resolveExecutable(binaryInput, workspace, installerOptions) {
   if (binaryInput) {
@@ -67,9 +67,16 @@ async function runAction(dependencies = {}) {
 
   const version =
     workflow.input("binary-version", DEFAULT_BINARY_VERSION) || DEFAULT_BINARY_VERSION;
+  // Only the HTTP client needs the download token.
+  const childEnvironment = { ...environment };
+  for (const key of Object.keys(childEnvironment)) {
+    if (["INPUT_GITHUB-TOKEN", "GITHUB_TOKEN", "GH_TOKEN"].includes(key.toUpperCase())) {
+      delete childEnvironment[key];
+    }
+  }
   const installerOptions = {
     arch: dependencies.arch || process.arch,
-    environment,
+    environment: childEnvironment,
     fetchImplementation: dependencies.fetchImplementation,
     platform: dependencies.platform || process.platform,
     token: workflow.input("github-token"),
@@ -85,8 +92,8 @@ async function runAction(dependencies = {}) {
   workflow.info(`Running ${executable} ${invocation.args.join(" ")}`);
 
   const execution = dependencies.runCli
-    ? await dependencies.runCli(executable, invocation.args, workingDirectory, environment)
-    : await runCli(executable, invocation.args, workingDirectory, environment);
+    ? await dependencies.runCli(executable, invocation.args, workingDirectory, childEnvironment)
+    : await runCli(executable, invocation.args, workingDirectory, childEnvironment);
   if (execution.code !== 0 && execution.code !== 1) {
     const details = execution.stderr.trim() || `exit status ${execution.code}`;
     throw new Error(`treetop-bundle could not run: ${details}`);

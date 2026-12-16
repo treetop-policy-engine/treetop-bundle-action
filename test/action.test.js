@@ -200,3 +200,21 @@ test("rejects incomplete structured CLI results", () => {
   assert.throws(() => assertCliResult({}, true, 0), /confirm.*archive was built/u);
   assert.throws(() => assertCliResult({ valid: true }, false, 1), /valid=false/u);
 });
+
+test("keeps download credentials out of subprocess environments", async () => {
+  const parent = { ...environment, "INPUT_GITHUB-TOKEN": "sample", GITHUB_TOKEN: "sample", GH_TOKEN: "sample" };
+  await runAction({
+    environment: parent,
+    workflow: new FakeWorkflow({ "github-token": "sample" }),
+    async resolveExecutable(options) {
+      assert.equal(options.token, "sample");
+      assert.deepEqual(options.environment, environment);
+      return { executable, version: options.version };
+    },
+    async runCli(_binary, _args, _cwd, env) {
+      assert.deepEqual(env, environment);
+      return { code: 0, stderr: "", stdout: '{"valid":true,"diagnostics":[]}\n' };
+    },
+  });
+  assert.equal(parent.GITHUB_TOKEN, "sample");
+});

@@ -76,3 +76,13 @@ test("writes multiline-safe outputs, paths, summaries, and annotations", () => {
     "::error file=a%2Cb.cedar,line=2::bad%0Ainput\n",
   );
 });
+
+test("keeps log output and PATH entries on one line", () => {
+  const capture = captureStream();
+  const workflow = new Workflow({}, capture.stream);
+  workflow.info("first\r\nsecond");
+  assert.equal(capture.read(), "[treetop] first%0D%0Asecond\n");
+  for (const invalid of ["", "one\rtwo", "one\ntwo"]) {
+    assert.throws(() => workflow.addPath(invalid), /single lines/u);
+  }
+});

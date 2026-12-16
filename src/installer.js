@@ -97,11 +97,11 @@ async function download(url, destination, token, fetchImplementation = globalThi
   await fsp.writeFile(destination, limitedBody(), { flag: "wx" });
 }
 
-function extractArchive(archive, destination, platform) {
+function extractArchive(archive, destination, platform, childEnvironment = process.env) {
   let result;
   if (platform === "win32") {
     const environment = {
-      ...process.env,
+      ...childEnvironment,
       TREETOP_ACTION_ARCHIVE: archive,
       TREETOP_ACTION_DESTINATION: destination,
     };
@@ -114,6 +114,7 @@ function extractArchive(archive, destination, platform) {
   } else {
     result = spawnSync("tar", ["-xzf", archive, "-C", destination], {
       encoding: "utf8",
+      env: childEnvironment,
       windowsHide: true,
     });
   }
@@ -183,7 +184,7 @@ async function installBinary(options) {
     }
 
     await fsp.mkdir(extracted);
-    await (options.extractImplementation || extractArchive)(archive, extracted, platform);
+    await (options.extractImplementation || extractArchive)(archive, extracted, platform, environment);
     const extractedBinary = path.join(extracted, binaryName);
     await fsp.access(extractedBinary, fs.constants.R_OK);
 
