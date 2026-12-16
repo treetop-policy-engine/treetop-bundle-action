@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-16
+
+### Security
+
+- Keep download credentials out of CLI and archive extraction environments.
+  Escape log line breaks and reject multiline PATH entries.
+
+### Breaking changes
+
+- Use Bundle CLI 0.6.0 with Core 0.5.0 and Cedar 4.15.0. Rebuild and re-sign
+  format 2 archives before deploying REST 0.5.0. Use single-line paths and
+  run custom validation binaries without GitHub credentials.
+
 ## [5.0.0] - 2026-12-16
 
 ### Breaking changes

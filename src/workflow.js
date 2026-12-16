@@ -38,7 +38,8 @@ class Workflow {
   }
 
   info(message) {
-    this.output.write(`${String(message)}\n`);
+    // Inputs may span lines. Only annotation() may emit runner commands.
+    this.output.write(`[treetop] ${escapeData(message)}\n`);
   }
 
   annotation(level, message, properties = {}) {
@@ -55,6 +56,9 @@ class Workflow {
   }
 
   addPath(value) {
+    if (!value || /[\r\n]/u.test(value)) {
+      throw new Error("PATH entries must be nonempty single lines");
+    }
     const destination = this.environment.GITHUB_PATH;
     if (destination) {
       fs.appendFileSync(destination, `${value}\n`, "utf8");
