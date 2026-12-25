@@ -44,8 +44,12 @@ function emitDiagnostics(workflow, diagnostics, workspace, workingDirectory) {
 
 function markdownCell(value) {
   return String(value ?? "")
-    .replaceAll("\\", "\\\\")
-    .replaceAll("|", "\\|")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll("[", "&#91;")
+    .replaceAll("]", "&#93;")
+    .replace(/[\\|`*_~]/gu, "\\$&")
     .replaceAll("\r", " ")
     .replaceAll("\n", " ");
 }
@@ -53,7 +57,7 @@ function markdownCell(value) {
 function validationSummary(valid, diagnostics, target, manifest) {
   const icon = valid ? "✅" : "❌";
   let markdown = `## ${icon} Treetop bundle ${valid ? "valid" : "invalid"}\n\n`;
-  markdown += `Checked \`${markdownCell(manifest)}\` as a ${markdownCell(target)} target.\n\n`;
+  markdown += `Checked ${markdownCell(manifest)} as a ${markdownCell(target)} target.\n\n`;
   if (diagnostics.length === 0) {
     return `${markdown}No diagnostics.\n`;
   }

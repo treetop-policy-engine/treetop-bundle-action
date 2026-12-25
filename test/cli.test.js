@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { createInvocation, inferTarget, parseCliOutput } = require("../src/cli");
+const { createInvocation, inferTarget, parseCliOutput, runCli } = require("../src/cli");
 
 test("infers standard bundle, module, and policy targets", () => {
   assert.equal(inferTarget("auto", "policy/treetop-bundle.toml"), "bundle");
@@ -104,4 +104,26 @@ test("parses the last structured output line", () => {
     valid: true,
   });
   assert.throws(() => parseCliOutput("not json\n"), /did not emit/u);
+});
+
+test("captures stdout and stderr separately without splitting UTF-8", async () => {
+  const result = await runCli(
+    process.execPath,
+    ["-e", "process.stdout.write('✓'); process.stderr.write('notice')"],
+    process.cwd(),
+  );
+  assert.deepEqual(result, { code: 0, stdout: "✓", stderr: "notice" });
+});
+
+test("rejects output exceeding the per-stream byte limit", async () => {
+  for (const stream of ["stdout", "stderr"]) {
+    await assert.rejects(
+      runCli(
+        process.execPath,
+        ["-e", "process." + stream + ".write(Buffer.alloc(16 * 1024 * 1024 + 1))"],
+        process.cwd(),
+      ),
+      /exceeded the 16 MiB/u,
+    );
+  }
 });

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Enforce the 16 MiB per-stream CLI output limit before retaining data,
+  stop capture on overflow and assemble each stream once.
+- Escape links, images and HTML in job summaries. Structured diagnostics
+  and annotations keep their original content.
+
 ## [6.0.0] - 2026-12-16
 
 ### Security
