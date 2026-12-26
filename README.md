@@ -5,6 +5,10 @@ Treetop bundles in GitHub Actions. Diagnostics become file annotations and a
 job summary; successful checks can optionally produce a deterministic unsigned
 bundle for a later deployment job.
 
+The action limits CLI stdout and stderr to 16 MiB each. Exceeding either
+limit stops validation and fails the step. Summaries escape diagnostic
+markup. Use `diagnostics-json` for the original structured data.
+
 The action is a small, dependency-free Node.js adapter around the
 [`treetop-bundle`](https://github.com/treetop-policy-engine/treetop-bundle) CLI.
 It downloads an exact CLI release, limits downloads to 128 MiB, verifies the

@@ -97,25 +97,26 @@ function runCli(executable, args, workingDirectory, environment = process.env) {
       shell: false,
       windowsHide: true,
     });
-    let stdout = Buffer.alloc(0);
-    let stderr = Buffer.alloc(0);
     let oversized = false;
 
-    function capture(current, chunk) {
-      const combined = Buffer.concat([current, chunk]);
-      if (combined.length > MAX_CAPTURE_BYTES) {
-        oversized = true;
-        child.kill();
-      }
-      return combined;
+    function capture(stream) {
+      const chunks = [];
+      let bytes = 0;
+      stream.on("data", (chunk) => {
+        if (oversized) return;
+        if (chunk.length > MAX_CAPTURE_BYTES - bytes) {
+          oversized = true;
+          child.kill("SIGKILL");
+          return;
+        }
+        chunks.push(chunk);
+        bytes += chunk.length;
+      });
+      return () => Buffer.concat(chunks, bytes).toString("utf8");
     }
 
-    child.stdout.on("data", (chunk) => {
-      stdout = capture(stdout, chunk);
-    });
-    child.stderr.on("data", (chunk) => {
-      stderr = capture(stderr, chunk);
-    });
+    const stdout = capture(child.stdout);
+    const stderr = capture(child.stderr);
     child.on("error", reject);
     child.on("close", (code, signal) => {
       if (oversized) {
@@ -128,8 +129,8 @@ function runCli(executable, args, workingDirectory, environment = process.env) {
       }
       resolve({
         code: code === null ? 2 : code,
-        stderr: stderr.toString("utf8"),
-        stdout: stdout.toString("utf8"),
+        stderr: stderr(),
+        stdout: stdout(),
       });
     });
   });

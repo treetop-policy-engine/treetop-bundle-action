@@ -65,3 +65,16 @@ test("renders escaped diagnostics in the job summary", () => {
   assert.match(markdown, /Treetop bundle invalid/u);
   assert.match(markdown, /unexpected \\| token continued/u);
 });
+
+test("renders manifest names and diagnostics as text, including Markdown and HTML", () => {
+  const markdown = validationSummary(
+    false,
+    [{ message: "[link](example) <b>bold</b> & text", path: "bad|name" }],
+    "policy",
+    "file\x60![image](example).cedar",
+  );
+  assert.doesNotMatch(markdown, /!\[|\]\(|<b>|<\/b>/u);
+  assert.ok(markdown.includes("&#91;link&#93;(example)"));
+  assert.match(markdown, /&lt;b&gt;bold&lt;\/b&gt; &amp; text/u);
+  assert.match(markdown, /bad\\\|name/u);
+});
