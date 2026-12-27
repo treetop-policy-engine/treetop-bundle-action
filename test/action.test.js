@@ -162,6 +162,36 @@ test("reports bundle build outputs", async () => {
   assert.equal(workflow.outputs.get("archive-sha256"), "abc123");
 });
 
+test("contradictory diagnostics cannot publish a successful archive", async () => {
+  for (const [severity, deny, valid] of [
+    ["warning", false, true],
+    ["warning", true, false],
+    ["error", false, false],
+  ]) {
+    const workflow = new FakeWorkflow({
+      "deny-warnings": String(deny),
+      "build-output": "dist/bundle.tar.gz",
+    });
+    const diagnostics = [{ severity, message: "review this input" }];
+    const result = await runAction({
+      environment,
+      workflow,
+      async resolveExecutable() {
+        return { executable, version: "custom" };
+      },
+      async runCli() {
+        return { code: 0, stderr: "", stdout: JSON.stringify({ built: true, diagnostics }) };
+      },
+    });
+    assert.equal(result.valid, valid);
+    assert.equal(workflow.outputs.get("valid"), String(valid));
+    assert.equal(workflow.outputs.has("archive-path"), valid);
+    assert.equal(workflow.outputs.has("archive-sha256"), valid);
+    assert.equal(workflow.outputs.get("diagnostics-json"), JSON.stringify(diagnostics));
+    assert.equal(workflow.failures.length, valid ? 0 : 1);
+  }
+});
+
 test("turns operational CLI errors into one action failure", async () => {
   const workflow = new FakeWorkflow();
   const result = await main({

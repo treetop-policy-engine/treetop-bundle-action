@@ -71,20 +71,17 @@ function createInvocation(options) {
 }
 
 function parseCliOutput(stdout) {
-  const lines = stdout
-    .trim()
-    .split(/\r?\n/u)
-    .filter((line) => line.trim() !== "")
-    .reverse();
-  for (const line of lines) {
-    try {
-      const result = JSON.parse(line);
-      if (result && typeof result === "object" && !Array.isArray(result)) {
-        return result;
-      }
-    } catch {
-      // Keep looking for the CLI's final structured output line.
+  // Progress can precede the result. Never fall back to an earlier success
+  // when the final result is malformed or truncated.
+  const output = stdout.trimEnd();
+  const line = output.slice(output.lastIndexOf("\n") + 1);
+  try {
+    const result = JSON.parse(line);
+    if (result && typeof result === "object" && !Array.isArray(result)) {
+      return result;
     }
+  } catch {
+    // Keep raw subprocess output out of workflow diagnostics.
   }
   throw new Error("treetop-bundle did not emit structured JSON output");
 }
