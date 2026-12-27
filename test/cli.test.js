@@ -106,6 +106,14 @@ test("parses the last structured output line", () => {
   assert.throws(() => parseCliOutput("not json\n"), /did not emit/u);
 });
 
+test("requires the final nonblank line to be a complete result object", () => {
+  const earlier = '{"valid":true,"diagnostics":[]}\r\n';
+  for (const last of ['{"valid":', "unexpected output", "[]", "null", "true"]) {
+    assert.throws(() => parseCliOutput(earlier + last + "\n"), /did not emit/u);
+  }
+  assert.deepEqual(parseCliOutput(earlier + '{"valid":false}\r\n \t\n'), { valid: false });
+});
+
 test("captures stdout and stderr separately without splitting UTF-8", async () => {
   const result = await runCli(
     process.execPath,

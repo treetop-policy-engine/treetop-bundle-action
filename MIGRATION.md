@@ -1,5 +1,13 @@
 # Action migration guide
 
+## Unreleased CLI result validation
+
+Custom CLI wrappers must write the complete JSON result as the last
+nonblank stdout line. Send later logs to stderr. Return consistent errors
+and warnings, and use `deny-warnings: false` only if warnings are acceptable.
+Read archive outputs only after a successful build. Invalid results retain
+structured diagnostics when available.
+
 ## Upgrading to v6
 
 Pin the reviewed v6 release commit. Rebuild from format 2 source manifests

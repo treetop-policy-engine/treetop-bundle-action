@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Breaking changes
+
+- Require the last nonblank CLI output line to contain the JSON result.
+  Send trailing progress to stderr. Earlier successes can no longer hide
+  a malformed result. Parse just the final line to avoid allocating a list
+  of every progress message.
+- Fail validation on errors and on warnings with `deny-warnings: true`,
+  even if a custom CLI claims success. Only successful requested builds
+  publish archive outputs. Consume `diagnostics-json` on failures.
+
 ### Fixed
 
 - Enforce the 16 MiB per-stream CLI output limit before retaining data,

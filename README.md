@@ -154,3 +154,6 @@ CI also builds the immutable Bundle 0.6.0 release revision on all four runner
 platforms, packages it, and exercises the production installer over local HTTP.
 These source-archive checks supplement the real published-asset download matrix.
 Use `binary-path` for local development against an explicitly built executable.
+End stdout with a single-line JSON result and send subsequent logs to stderr.
+Errors and denied warnings fail the step even when a custom binary reports
+success. Only successful builds publish archive outputs.

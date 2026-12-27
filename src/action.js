@@ -51,9 +51,10 @@ async function runAction(dependencies = {}) {
   const manifest = workflow.input("manifest", "treetop-bundle.toml") || "treetop-bundle.toml";
   const buildInput = workflow.input("build-output");
   const buildOutput = buildInput ? path.resolve(workingDirectory, buildInput) : "";
+  const denyWarnings = workflow.booleanInput("deny-warnings", false);
   const invocation = createInvocation({
     buildOutput,
-    denyWarnings: workflow.booleanInput("deny-warnings", false),
+    denyWarnings,
     labels: workflow.input("labels"),
     manifest,
     schema: workflow.input("schema"),
@@ -102,13 +103,14 @@ async function runAction(dependencies = {}) {
   const result = parseCliOutput(execution.stdout);
   assertCliResult(result, Boolean(buildOutput), execution.code);
   const diagnostics = assertDiagnostics(result);
-  const valid = execution.code === 0 && result.valid !== false;
+  const valid = execution.code === 0 && result.valid !== false
+    && diagnostics.every((diagnostic) => diagnostic.severity === "warning" && !denyWarnings);
   emitDiagnostics(workflow, diagnostics, workspace, workingDirectory);
   workflow.summary(validationSummary(valid, diagnostics, invocation.target, manifest));
   workflow.setOutput("valid", String(valid));
   workflow.setOutput("diagnostics-json", JSON.stringify(diagnostics));
 
-  if (result.built === true) {
+  if (valid && buildOutput) {
     const archivePath = path.resolve(workingDirectory, result.output || buildOutput);
     workflow.setOutput("archive-path", archivePath);
     workflow.setOutput("archive-sha256", result.archive_sha256 || "");
